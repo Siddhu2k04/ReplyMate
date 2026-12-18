@@ -148,7 +148,7 @@ class MainActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 16, 16, 16)
-        background = rounded(panel, 22)
+        background = rounded(panel, 22f)
         val lp = LinearLayout.LayoutParams(-1, -2)
         lp.bottomMargin = 16
         layoutParams = lp

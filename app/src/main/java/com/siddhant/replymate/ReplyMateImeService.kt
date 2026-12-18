@@ -20,6 +20,7 @@ class ReplyMateImeService : InputMethodService() {
     private var suggestions: LinearLayout? = null
     private var messageLabel: TextView? = null
     private var lastSignature = ""
+    private var lastMessage = ""
     private val handler = Handler(Looper.getMainLooper())
 
     private val notificationPrefs by lazy {
@@ -116,6 +117,7 @@ class ReplyMateImeService : InputMethodService() {
         val target = suggestions ?: return
         val message = notificationPrefs.getString("message", "").orEmpty()
         val title = notificationPrefs.getString("title", "").orEmpty()
+        lastMessage = message
         if (message.isBlank()) {
             messageLabel?.text = "No message preview yet. Enable notification access and wait for a WhatsApp message."
             target.removeAllViews()
