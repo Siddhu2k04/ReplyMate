@@ -5,6 +5,8 @@ import android.view.View
 import android.view.Gravity
 import android.view.inputmethod.EditorInfo
 import android.widget.*
+import android.os.Handler
+import android.os.Looper
 import kotlin.concurrent.thread
 class ReplyMateImeService:InputMethodService(){
  private var selectedMood="Friendly";private var box:LinearLayout?=null
@@ -20,7 +22,7 @@ class ReplyMateImeService:InputMethodService(){
  private fun key(s:String,action:()->Unit)=Button(this).apply{text=s;textSize=13f;isAllCaps=false;setPadding(0,0,0,0);setOnClickListener{action()}}
  private fun generate(){val b=box?:return;b.removeAllViews();val p=getSharedPreferences(ReplyMateNotificationListener.PREFS,0);val msg=p.getString("message","").orEmpty();val title=p.getString("title","").orEmpty();b.addView(TextView(this).apply{text=if(msg.isBlank())"No notification preview. Enable access and wait for a message." else "From $title: ${msg.take(100)}";textSize=10f;setTextColor(Color.DKGRAY)});val loading=TextView(this).apply{text="Generating AI suggestions...";textSize=11f};b.addView(loading)
   if(msg.isBlank()){loading.text="Open ReplyMate app, add API key and enable notification access.";return}
-  thread{try{val r=AiReplyClient.generate(this,msg,selectedMood);runOnUiThread{b.removeView(loading);b.addView(TextView(this).apply{text="Powered by ${r.provider}";textSize=9f;setTextColor(Color.GRAY)});r.replies.forEachIndexed{i,reply->b.addView(Button(this).apply{text="${i+1}. $reply";textSize=11f;isAllCaps=false;setOnClickListener{currentInputConnection?.commitText(reply,1)}})}}}catch(e:Exception){runOnUiThread{loading.text=e.message?:"AI unavailable. Check key and internet."}}}
+  thread{try{val r=AiReplyClient.generate(this,msg,selectedMood);Handler(Looper.getMainLooper()).post{b.removeView(loading);b.addView(TextView(this).apply{text="Powered by ${r.provider}";textSize=9f;setTextColor(Color.GRAY)});r.replies.forEachIndexed{i,reply->b.addView(Button(this).apply{text="${i+1}. $reply";textSize=11f;isAllCaps=false;setOnClickListener{currentInputConnection?.commitText(reply,1)}})}}}catch(e:Exception){Handler(Looper.getMainLooper()).post{loading.text=e.message?:"AI unavailable. Check key and internet."}}}
  }
  override fun onStartInputView(info:EditorInfo?,restarting:Boolean){super.onStartInputView(info,restarting);generate()}
 }
