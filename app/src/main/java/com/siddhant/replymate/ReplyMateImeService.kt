@@ -16,6 +16,7 @@ import kotlin.concurrent.thread
 
 class ReplyMateImeService : InputMethodService() {
     private var selectedMood = "Friendly"
+    private var capsLock = false
     private var root: LinearLayout? = null
     private var suggestions: LinearLayout? = null
     private var messageLabel: TextView? = null
@@ -49,59 +50,101 @@ class ReplyMateImeService : InputMethodService() {
     override fun onCreateInputView(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(10, 10, 10, 10)
-            background = rounded(Color.rgb(12, 18, 35), 18f)
+            setPadding(dp(8), dp(6), dp(8), dp(7))
+            background = rounded(Color.rgb(31, 37, 52), 0f)
         }
         root = panel
 
         panel.addView(TextView(this).apply {
             text = "ReplyMate AI"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 15f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.WHITE)
-            setPadding(4, 2, 4, 6)
+            setPadding(dp(5), 0, dp(5), dp(4))
         })
 
         messageLabel = TextView(this).apply {
             text = "Waiting for a WhatsApp message notification…"
-            textSize = 11f
-            setTextColor(Color.rgb(183, 195, 220))
-            setPadding(7, 7, 7, 7)
-            background = rounded(Color.rgb(27, 38, 64), 12f)
+            textSize = 12f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(Color.rgb(209, 215, 228))
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            background = rounded(Color.rgb(43, 50, 68), 10f)
+            maxLines = 2
         }
         panel.addView(messageLabel)
 
-        val moodRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val moodRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
         listOf("Friendly", "Funny", "Caring", "Professional", "Confident").forEach { mood ->
             moodRow.addView(smallButton(mood) {
                 selectedMood = mood
                 lastSignature = ""
+                for (i in 0 until moodRow.childCount) {
+                    val button = moodRow.getChildAt(i) as Button
+                    val active = button.text.toString() == selectedMood
+                    button.background = rounded(if (active) Color.rgb(99, 126, 255) else Color.rgb(55, 63, 82), 9f)
+                }
                 generateForLatestNotification()
-            }, LinearLayout.LayoutParams(0, 38, 1f).apply { setMargins(2, 7, 2, 5) })
+            }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(2), dp(5), dp(2), dp(4)) })
         }
         panel.addView(moodRow)
 
         suggestions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 2, 0, 4)
+            setPadding(0, dp(1), 0, dp(3))
         }
         panel.addView(suggestions)
 
-        listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { row ->
-            val line = LinearLayout(this).apply { gravity = Gravity.CENTER }
-            row.forEach { ch ->
-                line.addView(key(ch.toString()) {
-                    currentInputConnection?.commitText(ch.toString(), 1)
-                }, LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) })
-            }
-            panel.addView(line)
+        val topRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        "qwertyuiop".forEach { ch ->
+            topRow.addView(key(ch.toString()) {
+                val letter = if (capsLock) ch.toString().uppercase() else ch.toString()
+                currentInputConnection?.commitText(letter, 1)
+            }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
         }
+        panel.addView(topRow)
+
+        val homeRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        "asdfghjkl".forEach { ch ->
+            homeRow.addView(key(ch.toString()) {
+                val letter = if (capsLock) ch.toString().uppercase() else ch.toString()
+                currentInputConnection?.commitText(letter, 1)
+            }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
+        }
+        panel.addView(homeRow)
+
+        val bottomLetterRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        bottomLetterRow.addView(specialKey("⇧") {
+            capsLock = !capsLock
+        }, LinearLayout.LayoutParams(dp(48), dp(46)).apply { setMargins(dp(2), dp(2), dp(3), dp(2)) })
+        "zxcvbnm".forEach { ch ->
+            bottomLetterRow.addView(key(ch.toString()) {
+                val letter = if (capsLock) ch.toString().uppercase() else ch.toString()
+                currentInputConnection?.commitText(letter, 1)
+            }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        }
+        bottomLetterRow.addView(specialKey("⌫") {
+            currentInputConnection?.deleteSurroundingText(1, 0)
+        }, LinearLayout.LayoutParams(dp(48), dp(46)).apply { setMargins(dp(3), dp(2), dp(2), dp(2)) })
+        panel.addView(bottomLetterRow)
 
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        bottom.addView(key("?123") {}, LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) })
-        bottom.addView(key("Space") { currentInputConnection?.commitText(" ", 1) }, LinearLayout.LayoutParams(0, 42, 3f).apply { setMargins(2, 2, 2, 2) })
-        bottom.addView(key("⌫") { currentInputConnection?.deleteSurroundingText(1, 0) }, LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) })
-        bottom.addView(key("↵") { currentInputConnection?.commitText("\n", 1) }, LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) })
+        bottom.addView(specialKey("?123") {}, LinearLayout.LayoutParams(dp(58), dp(46)).apply { setMargins(dp(2), dp(2), dp(3), dp(2)) })
+        bottom.addView(specialKey(",") {
+            currentInputConnection?.commitText(",", 1)
+        }, LinearLayout.LayoutParams(dp(42), dp(46)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        bottom.addView(specialKey("space") {
+            currentInputConnection?.commitText(" ", 1)
+        }, LinearLayout.LayoutParams(0, dp(46), 3f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        bottom.addView(specialKey(".") {
+            currentInputConnection?.commitText(".", 1)
+        }, LinearLayout.LayoutParams(dp(42), dp(46)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        bottom.addView(specialKey("enter") {
+            currentInputConnection?.commitText("\n", 1)
+        }, LinearLayout.LayoutParams(dp(58), dp(46)).apply { setMargins(dp(3), dp(2), dp(2), dp(2)) })
         panel.addView(bottom)
 
         generateForLatestNotification()
@@ -158,7 +201,7 @@ class ReplyMateImeService : InputMethodService() {
         text = value
         textSize = 11f
         setTextColor(Color.rgb(180, 193, 220))
-        setPadding(7, 6, 7, 6)
+        setPadding(dp(7), dp(5), dp(7), dp(5))
     }
 
     private fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
@@ -168,20 +211,35 @@ class ReplyMateImeService : InputMethodService() {
 
     private fun key(value: String, action: () -> Unit) = Button(this).apply {
         text = value
-        textSize = 13f
+        textSize = 18f
         isAllCaps = false
-        setTextColor(Color.WHITE)
-        background = rounded(Color.rgb(43, 55, 82), 9f)
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        setTextColor(Color.rgb(28, 32, 42))
+        background = rounded(Color.rgb(248, 249, 252), 8f)
+        stateListAnimator = null
         setPadding(0, 0, 0, 0)
+        setOnClickListener { action() }
+    }
+
+    private fun specialKey(value: String, action: () -> Unit) = Button(this).apply {
+        text = value
+        textSize = if (value.length > 3) 11f else 14f
+        isAllCaps = false
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setTextColor(Color.rgb(238, 241, 248))
+        background = rounded(Color.rgb(55, 63, 82), 8f)
+        stateListAnimator = null
+        setPadding(dp(3), 0, dp(3), 0)
         setOnClickListener { action() }
     }
 
     private fun smallButton(value: String, action: () -> Unit) = Button(this).apply {
         text = value
-        textSize = 9f
+        textSize = 10f
         isAllCaps = false
         setTextColor(Color.WHITE)
-        background = rounded(Color.rgb(63, 82, 158), 10f)
+        background = rounded(if (value == selectedMood) Color.rgb(99, 126, 255) else Color.rgb(38, 48, 84), 10f)
+        stateListAnimator = null
         setPadding(0, 0, 0, 0)
         setOnClickListener { action() }
     }
@@ -193,8 +251,12 @@ class ReplyMateImeService : InputMethodService() {
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         setTextColor(Color.WHITE)
         background = rounded(Color.rgb(42, 57, 91), 12f)
-        setPadding(12, 3, 12, 3)
+        stateListAnimator = null
+        setPadding(dp(12), dp(5), dp(12), dp(5))
         setOnClickListener { action() }
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 3, 0, 3) }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(2), 0, dp(2)) }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 }
