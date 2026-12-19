@@ -191,9 +191,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(accent)
             background = rounded(accentSoft, 999f)
-            val lp = LinearLayout.LayoutParams(dp(28), dp(28))
-            lp.rightMargin = dp(10)
-            layoutParams = lp
+            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply {
+                rightMargin = dp(10)
+            }
         })
         row.addView(TextView(this).apply {
             text = s
@@ -209,9 +209,9 @@ class MainActivity : Activity() {
         textSize = 13f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         setPadding(dp(12), dp(9), dp(12), dp(9))
-        val lp = LinearLayout.LayoutParams(-1, -2)
-        lp.bottomMargin = dp(6)
-        layoutParams = lp
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(6)
+        }
         background = rounded(field, 12f)
     }
 
@@ -240,9 +240,9 @@ class MainActivity : Activity() {
         minHeight = dp(48)
         stateListAnimator = null
         setOnClickListener { action() }
-        val lp = LinearLayout.LayoutParams(-1, dp(48))
-        lp.topMargin = dp(10)
-        layoutParams = lp
+        layoutParams = LinearLayout.LayoutParams(-1, dp(48)).apply {
+            topMargin = dp(10)
+        }
     }
 
     private fun secondaryButton(label: String, action: () -> Unit) = Button(this).apply {
@@ -254,9 +254,9 @@ class MainActivity : Activity() {
         minHeight = dp(44)
         stateListAnimator = null
         setOnClickListener { action() }
-        val lp = LinearLayout.LayoutParams(-1, dp(44))
-        lp.topMargin = dp(7)
-        layoutParams = lp
+        layoutParams = LinearLayout.LayoutParams(-1, dp(44)).apply {
+            topMargin = dp(7)
+        }
     }
 
     private fun edit(hintText: String, secret: Boolean) = EditText(this).apply {
