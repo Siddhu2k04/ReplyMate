@@ -128,7 +128,7 @@ class MainActivity : Activity() {
         output = TextView(this).apply {
             text = "Your three test replies will appear here."
             textSize = 14f
-            lineSpacingExtra = dp(2).toFloat()
+            setLineSpacing(dp(2).toFloat(), 1f)
             setTextColor(white)
             setPadding(dp(12), dp(14), dp(12), dp(14))
             background = rounded(field, 14f)
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
             textSize = 12f
             setTextColor(muted)
             setPadding(dp(4), dp(4), dp(4), dp(4))
-            lineSpacingExtra = dp(3).toFloat()
+            setLineSpacing(dp(3).toFloat(), 1f)
         })
         setContentView(scroll)
         load()
