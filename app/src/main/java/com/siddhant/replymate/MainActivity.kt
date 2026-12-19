@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.net.Uri
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.graphics.Color
@@ -77,6 +78,13 @@ class MainActivity : Activity() {
         accessCard.addView(keyboardStatus)
         accessCard.addView(secondaryButton("Open notification access") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
+        accessCard.addView(secondaryButton("Open ReplyMate app settings") {
+            val details = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(details)
         })
         accessCard.addView(secondaryButton("Enable ReplyMate keyboard") {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
@@ -160,7 +168,11 @@ class MainActivity : Activity() {
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
         val component = ComponentName(this, ReplyMateNotificationListener::class.java).flattenToString()
         val notificationEnabled = enabled.contains(component)
-        notificationStatus.text = if (notificationEnabled) "Notification access  •  Ready" else "Notification access  •  Needed"
+        notificationStatus.text = if (notificationEnabled) {
+            "Notification access  •  Ready"
+        } else {
+            "Notification access  •  Needed — allow restricted settings"
+        }
         notificationStatus.setTextColor(if (notificationEnabled) green else amber)
 
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager

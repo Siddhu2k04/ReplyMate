@@ -1,5 +1,6 @@
 package com.siddhant.replymate
 
+import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -7,6 +8,7 @@ class ReplyMateNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val allowed = setOf(
             "com.whatsapp",
+            "com.whatsapp.w4b",
             "com.instagram.android",
             "org.telegram.messenger",
             "com.google.android.gm"
@@ -16,16 +18,32 @@ class ReplyMateNotificationListener : NotificationListenerService() {
 
         val extras = sbn.notification.extras
         val title = extras.getCharSequence("android.title")?.toString().orEmpty()
-        val text = (
+        var text = (
             extras.getCharSequence("android.bigText")
                 ?: extras.getCharSequence("android.text")
                 ?: extras.getCharSequence("android.subText")
             )?.toString().orEmpty()
 
-        if (title.isBlank() || text.isBlank()) return
+        if (text.isBlank()) {
+            val messages = extras.getParcelableArray("android.messages")
+            text = messages?.mapNotNull { item ->
+                (item as? Bundle)?.getCharSequence("text")?.toString()
+            }?.joinToString("\n").orEmpty()
+        }
+
+        if (text.isBlank()) return
+        val sender = title.ifBlank {
+            when (sbn.packageName) {
+                "com.whatsapp", "com.whatsapp.w4b" -> "WhatsApp"
+                "com.instagram.android" -> "Instagram"
+                "org.telegram.messenger" -> "Telegram"
+                "com.google.android.gm" -> "Gmail"
+                else -> "Message"
+            }
+        }
 
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-            .putString("title", title.take(120))
+            .putString("title", sender.take(120))
             .putString("message", text.take(1200))
             .putString("package", sbn.packageName)
             .putLong("received_at", System.currentTimeMillis())
