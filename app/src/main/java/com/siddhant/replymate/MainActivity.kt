@@ -32,7 +32,6 @@ class MainActivity : Activity() {
     private val accentSoft = Color.rgb(38, 48, 84)
     private val white = Color.rgb(246, 248, 252)
     private val muted = Color.rgb(153, 164, 190)
-    private val border = Color.rgb(48, 58, 86)
     private val green = Color.rgb(79, 211, 160)
     private val amber = Color.rgb(255, 188, 92)
 
@@ -133,9 +132,9 @@ class MainActivity : Activity() {
             setTextColor(white)
             setPadding(dp(12), dp(14), dp(12), dp(14))
             background = rounded(field, 14f)
-            val lp = LinearLayout.LayoutParams(-1, -2)
-            lp.topMargin = dp(12)
-            layoutParams = lp
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(12)
+            }
         }
         testCard.addView(output)
         root.addView(testCard)
@@ -174,9 +173,9 @@ class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
         background = rounded(panel, 20f)
-        val lp = LinearLayout.LayoutParams(-1, -2)
-        lp.bottomMargin = dp(14)
-        layoutParams = lp
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(14)
+        }
     }
 
     private fun sectionTitle(s: String, number: String): LinearLayout {
